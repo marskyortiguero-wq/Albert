@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>University Calendar</title>
+  <link rel="stylesheet" href="calendar.css" />
+
+  <!-- jsPDF at html2canvas para sa Save as PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <span class="logo">
+        <span class="logo-university">University</span>
+        <span class="logo-calendar">Calendar</span>
+      </span>
+      <button id="menu-btn">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#" class="active" data-page="calendar">Calendar</a></li>
+        <li><a href="#" data-page="about">About</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Search bar -->
+  <div class="top-search">
+    <div class="event-search">
+      <input type="text" id="search-box" placeholder="Search by Title...">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="#888" class="search-icon">
+        <path d="M15.5 14h-.79l-.28-.27
+          A6.471 6.471 0 0016 9.5
+          6.5 6.5 0 109.5 16
+          c1.61 0 3.09-.59 4.23-1.57l.27.28v.79
+          l5 4.99L20.49 19l-4.99-5zm-6 0
+          C8.01 14 6 11.99 6 9.5
+          S8.01 5 10.5 5
+          15 7.01 15 9.5
+          12.99 14 10.5 14z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Calendar Section -->
+  <section id="calendar-section">
+    <div style="display:flex; gap:10px; margin-bottom:10px;">
+      <button class="print-btn" onclick="window.print()" title="Print Calendar">🖨 Print</button>
+      <button id="download-pdf" title="Save as PDF">💾 Save as PDF</button>
+    </div>
+
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <button id="prev-month">‹</button>
+        <h2 id="month-year"></h2>
+        <button id="next-month">›</button>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </div>
+
+    <!-- ALL EVENTS -->
+    <section id="events-list">
+      <h2>All Events</h2>
+      <ul id="events-ul"></ul>
+    </section>
+
+    <!-- EVENTS THIS MONTH -->
+    <div class="events-box">
+      <h3>Events this Month</h3>
+      <div id="events-content">
+        <p>Select a month to see the events.</p>
+      </div>
+    </div>
+
+    <!-- EVENT MANAGEMENT -->
+    <section class="event-management">
+      <h2>Manage Events</h2>
+      <form id="event-form">
+        <input type="hidden" id="event-id">
+        <input type="text" id="event-title" placeholder="Event Title" required>
+        <input type="date" id="event-date" required>
+        <button type="submit">Save Event</button>
+      </form>
+    </section>
+  </section>
+
+  <!-- About Section -->
+  <section id="about-section" class="hidden">
+    <button class="print-btn" onclick="window.print()" title="Print About">🖨 Print</button>
+    <div class="about-container">
+      <h2>About the University Calendar</h2>
+      <p>
+        The University Calendar is designed to help students, faculty, and staff stay updated with important events throughout the school year. It highlights schedules for enrollment, exams, foundation celebrations, intramurals, graduation, and holiday breaks.
+      </p>
+      <p>
+        By using this calendar, students can plan ahead, manage their academic responsibilities, and participate actively in university activities. It serves as a central guide for staying informed and organized within the university community.
+      </p>
+    </div>
+  </section>
+
+  <script src="calendar.js"></script>
+
+  <!-- Save as PDF Script -->
+  <script>
+    document.getElementById("download-pdf").addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const calendarSection = document.getElementById("calendar-section");
+
+      html2canvas(calendarSection, { scale: 2 }).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF("p", "mm", "a4");
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        let position = 0;
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+
+        let heightLeft = imgHeight - pageHeight;
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        pdf.save("University_Calendar.pdf");
+      });
+    });
+  </script>
+</body>
+</html>
